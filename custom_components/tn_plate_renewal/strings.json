@@ -1,0 +1,96 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TN License Plate Renewal Reminder",
+        "description": "Set up renewal tracking and optionally add your first plate now.",
+        "data": {
+          "name": "Integration Name",
+          "add_first_plate": "Add First Plate Now"
+        }
+      },
+      "add_plate": {
+        "title": "Add Plate",
+        "description": "Enter a Tennessee plate to track. Example: {example_plate}",
+        "data": {
+          "plate": "License Plate",
+          "name": "Vehicle Name (Optional)",
+          "expires_month": "Expiration Month",
+          "add_another": "Add Another Plate"
+        }
+      }
+    },
+    "error": {
+      "invalid_plate": "Enter a valid plate (letters and numbers only)."
+    },
+    "abort": {
+      "invalid_submission": "Invalid submission.",
+      "already_configured": "TN License Plate Renewal Reminder is already set up. Use Configure (gear icon) on the existing integration to add or edit plates."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TN License Plate Renewal Options",
+        "description": "Configured plates:\n{plates_list}",
+        "data": {
+          "action": "What do you want to do?"
+        }
+      },
+      "global_settings": {
+        "title": "Global Settings",
+        "description": "Adjust polling behavior and timing.",
+        "data": {
+          "rate_delay_minutes": "Delay Between Plate Checks (Minutes)",
+          "retry_days": "Retry Days After Failures",
+          "precheck_months": "Months Before Expiration To Start Checking",
+          "monthly_check_day": "Preferred Day Of Month For Checks (1-31)"
+        }
+      },
+      "manage_plates": {
+        "title": "Manage Plates",
+        "description": "Configured plates:\n{plates_list}",
+        "data": {
+          "action": "Plate Action"
+        }
+      },
+      "select_plate": {
+        "title": "Select Plate",
+        "description": "Choose a plate to continue.",
+        "data": {
+          "plate_key": "Plate"
+        }
+      },
+      "add_plate": {
+        "title": "Add Plate",
+        "description": "Enter plate details. Example: {example_plate}",
+        "data": {
+          "plate": "License Plate",
+          "name": "Vehicle Name (Optional)",
+          "expires_month": "Expiration Month",
+          "add_another": "Add Another Plate"
+        }
+      },
+      "edit_plate": {
+        "title": "Edit Plate",
+        "description": "Update this plate's details.",
+        "data": {
+          "plate": "License Plate",
+          "name": "Vehicle Name (Optional)",
+          "expires_month": "Expiration Month"
+        }
+      },
+      "remove_plate": {
+        "title": "Remove Plate",
+        "description": "Remove {plate_label} from tracking?",
+        "data": {
+          "confirm_remove": "Confirm Removal"
+        }
+      }
+    },
+    "error": {
+      "invalid_plate": "Enter a valid plate (letters and numbers only).",
+      "unexpected_error": "Could not load options due to malformed saved data."
+    }
+  }
+}

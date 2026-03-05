@@ -1,0 +1,29 @@
+# Basic Home Assistant configuration for development
+default_config:
+
+# Enable logging
+logger:
+  default: info
+  logs:
+    custom_components.tn_plate_renewal: debug
+
+# HTTP configuration
+http:
+  server_host: 0.0.0.0
+  server_port: 8123
+
+# Discovery
+discovery:
+
+# Text to speech
+tts:
+  - platform: google_translate
+
+# Example automation
+automation: !include automations.yaml
+
+# Example script
+script: !include scripts.yaml
+
+# Example scene
+scene: !include scenes.yaml

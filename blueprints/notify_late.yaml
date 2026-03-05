@@ -1,0 +1,27 @@
+blueprint:
+  name: Notify when plate is late
+  description: Notify when a plate is past expiration and no recent renewal.
+  domain: automation
+  input:
+    plate_sensor:
+      name: Plate sensor
+      selector:
+        entity:
+          domain: sensor
+
+trigger:
+  - platform: state
+    entity_id: !input plate_sensor
+
+condition: []
+
+action:
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ state_attr(trigger.entity_id, 'months_until_expiration') is not none and (state_attr(trigger.entity_id, 'months_until_expiration') | int) < 0 and not state_attr(trigger.entity_id, 'recent_renewal') }}"
+        sequence:
+          - service: notify.notify
+            data:
+              title: "Plate renewal overdue"
+              message: "{{ state_attr(trigger.entity_id, 'meta').get('name', trigger.to_state.name) }} appears overdue and has no recent renewal."

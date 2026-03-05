@@ -1,0 +1,4 @@
+pytest
+beautifulsoup4
+voluptuous-serialize
+ruff

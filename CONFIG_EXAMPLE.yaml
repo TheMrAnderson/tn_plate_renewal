@@ -1,0 +1,14 @@
+# TN License Plate Renewal Reminder
+# This integration is configured from the Home Assistant UI (Config Entry),
+# not by adding YAML plate configuration.
+#
+# Setup path:
+# 1) Settings -> Devices & Services
+# 2) Add Integration -> "TN License Plate Renewal Reminder"
+# 3) Configure -> Manage Plates
+#
+# Optional YAML snippet (debug logging only):
+logger:
+  default: info
+  logs:
+    custom_components.tn_plate_renewal: debug

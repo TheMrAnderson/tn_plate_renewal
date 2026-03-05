@@ -1,0 +1,38 @@
+blueprint:
+  name: Notify when plate is upcoming
+  description: Notify when a plate is within N months of expiration.
+  domain: automation
+  input:
+    plate_sensor:
+      name: Plate sensor
+      description: The tn_plate_renewal plate sensor to monitor
+      selector:
+        entity:
+          domain: sensor
+    months_threshold:
+      name: Months threshold
+      description: Notify when months_until_expiration is <= this
+      selector:
+        number:
+          min: 0
+          max: 12
+          unit_of_measurement: months
+
+trigger:
+  - platform: state
+    entity_id: !input plate_sensor
+
+condition: []
+
+action:
+  - variables:
+      months: "{{ state_attr(trigger.entity_id, 'months_until_expiration') }}"
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ months is not none and (months | int) <= (input.months_threshold | int) }}"
+        sequence:
+          - service: notify.mobile_app_yourdevice
+            data:
+              title: "Plate renewal upcoming"
+              message: "{{ state_attr(trigger.entity_id, 'meta').get('name', trigger.to_state.name) }} is due in {{ months }} months."

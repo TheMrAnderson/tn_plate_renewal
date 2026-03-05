@@ -1,0 +1,5 @@
+DOMAIN = "tn_plate_renewal"
+DEFAULT_NAME = "TN License Plate Renewal Reminder"
+CONF_PLATES = "plates"
+FETCH_ERROR_SENTINEL = "__FETCH_ERROR__"
+SERVICE_REFRESH_NOW = "refresh_now"
