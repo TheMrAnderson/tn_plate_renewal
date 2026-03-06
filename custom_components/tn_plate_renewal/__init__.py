@@ -17,7 +17,11 @@ from .const import (
     FETCH_ERROR_SENTINEL,
     SERVICE_REFRESH_NOW,
 )
-from .status_policy import compute_plate_status, should_fetch_plate
+from .status_policy import (
+    compute_plate_status,
+    should_mark_fetch_error,
+    should_fetch_plate,
+)
 from .utils import normalize_plate
 
 _LOGGER = logging.getLogger(__name__)
@@ -326,7 +330,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         for plate_number, html in results.items():
             if html == FETCH_ERROR_SENTINEL:
                 state = plate_state.get(plate_number, {}) or {}
-                if state.get("last_status") != "Error":
+                meta = plates_meta.get(plate_number, {})
+                expires_month = _resolve_expires_month(meta, state)
+                last_accepted_date = _parse_iso_date(state.get("last_accepted"))
+                if should_mark_fetch_error(
+                    expires_month=expires_month,
+                    last_accepted_date=last_accepted_date,
+                    today=today,
+                ) and state.get("last_status") != "Error":
                     state["last_status"] = "Error"
                     plate_state[plate_number] = state
                     updated = True

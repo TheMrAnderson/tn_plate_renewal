@@ -1,8 +1,9 @@
 PYTHON ?= python3
 VENV ?= .venv
-PIP := $(VENV)/bin/pip
-PYTEST := $(VENV)/bin/pytest
-RUFF := $(VENV)/bin/ruff
+VENV_PYTHON := $(VENV)/bin/python
+PIP := $(VENV_PYTHON) -m pip
+PYTEST := $(VENV_PYTHON) -m pytest
+RUFF := $(VENV_PYTHON) -m ruff
 PYTHONPATH ?= .
 
 .PHONY: help setup setup-ha lint test test-light test-ha test-external ci clean-venv
@@ -21,6 +22,15 @@ help:
 
 setup:
 	$(PYTHON) -m venv $(VENV)
+	@$(VENV_PYTHON) -m pip --version >/dev/null 2>&1 || ( \
+		echo "venv Python is missing pip; bootstrapping with ensurepip..." ; \
+		$(VENV_PYTHON) -m ensurepip --upgrade || ( \
+			echo "Unable to install pip in this environment."; \
+			echo "Please install system packages (for example: python3-pip) and rerun make setup."; \
+			exit 1; \
+		); \
+	)
+	$(VENV_PYTHON) -m ensurepip --upgrade
 	$(PIP) install --upgrade pip
 	$(PIP) install -r requirements-dev.txt
 	$(PIP) install -r requirements-ha-test.txt
@@ -39,7 +49,7 @@ test-light:
 	PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=$(PYTHONPATH) $(PYTEST) -q --ignore=tests/test_ha_startup_guardrail.py
 
 test-ha:
-	@$(VENV)/bin/python -c "import pytest_homeassistant_custom_component" >/dev/null 2>&1 || (echo "Missing real HA test harness. Run: make setup-ha" && exit 1)
+	@$(VENV_PYTHON) -c "import pytest_homeassistant_custom_component" >/dev/null 2>&1 || (echo "Missing real HA test harness. Run: make setup-ha" && exit 1)
 	USE_REAL_HA_TESTS=1 PYTHONPATH=$(PYTHONPATH) $(PYTEST) -q -m ha \
 		-o asyncio_mode=auto \
 		-o asyncio_default_fixture_loop_scope=function \

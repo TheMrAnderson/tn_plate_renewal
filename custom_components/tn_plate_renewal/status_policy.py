@@ -157,3 +157,15 @@ def is_current_from_last_accepted(
         today=today,
     )
     return cycle.accepted_for_cycle
+
+
+def should_mark_fetch_error(
+    *, expires_month: int | None, last_accepted_date: date | None, today: date, threshold_months: int = 2
+) -> bool:
+    """Return True when a transient fetch failure should surface as Error."""
+    cycle = evaluate_cycle_state(
+        expires_month=expires_month,
+        last_accepted_date=last_accepted_date,
+        today=today,
+    )
+    return cycle.months_until is not None and cycle.months_until <= threshold_months

@@ -3,6 +3,7 @@ from datetime import date
 from custom_components.tn_plate_renewal.status_policy import (
     compute_plate_status,
     evaluate_cycle_state,
+    should_mark_fetch_error,
     should_fetch_plate,
 )
 
@@ -121,3 +122,19 @@ def test_contract_cycle_flags():
     assert state.is_late is False
     assert state.is_expiring is False
     assert state.accepted_for_cycle is False
+
+
+def test_contract_fetch_error_policy_within_two_months():
+    assert should_mark_fetch_error(
+        expires_month=5,
+        last_accepted_date=None,
+        today=date(2026, 3, 4),
+    )
+
+
+def test_contract_fetch_error_policy_outside_two_months():
+    assert not should_mark_fetch_error(
+        expires_month=7,
+        last_accepted_date=None,
+        today=date(2026, 3, 4),
+    )

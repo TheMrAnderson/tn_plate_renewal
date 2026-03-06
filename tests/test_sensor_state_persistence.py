@@ -58,7 +58,7 @@ def test_sensor_infers_current_on_restore_from_last_accepted():
     assert sensor.state == "Current"
 
 
-def test_sensor_error_does_not_mark_future_month_plate_late(monkeypatch):
+def test_sensor_error_keeps_current_when_not_near_expiration(monkeypatch):
     class DummyCoordinator:
         pass
 
@@ -77,13 +77,52 @@ def test_sensor_error_does_not_mark_future_month_plate_late(monkeypatch):
         coord,
         "ABC123",
         {"plate": "ABC123", "name": "Car", "expires_month": 7},
-        {"ABC123": {"failures": 1, "first_failure_date": "2026-03-04", "last_status": "Error"}},
+        {
+            "ABC123": {
+                "failures": 1,
+                "first_failure_date": "2026-03-04",
+                "last_status": "Current",
+            }
+        },
+    )
+    sensor._handle_coordinator_update()
+
+    assert sensor.state == "Current"
+    assert sensor.extra_state_attributes.get("months_until_expiration") == 4
+    assert sensor.extra_state_attributes.get("is_late") is False
+
+
+def test_sensor_error_sets_error_when_within_two_months(monkeypatch):
+    class DummyCoordinator:
+        pass
+
+    from datetime import date as real_date
+
+    class _FakeDate(real_date):
+        @classmethod
+        def today(cls):
+            return cls(2026, 3, 4)
+
+    monkeypatch.setattr("custom_components.tn_plate_renewal.sensor.date", _FakeDate)
+
+    coord = DummyCoordinator()
+    coord.data = {"ABC123": FETCH_ERROR_SENTINEL}
+    sensor = TNPlateSensor(
+        coord,
+        "ABC123",
+        {"plate": "ABC123", "name": "Car", "expires_month": 5},
+        {
+            "ABC123": {
+                "failures": 1,
+                "first_failure_date": "2026-03-04",
+                "last_status": "Current",
+            }
+        },
     )
     sensor._handle_coordinator_update()
 
     assert sensor.state == "Error"
-    assert sensor.extra_state_attributes.get("months_until_expiration") == 4
-    assert sensor.extra_state_attributes.get("is_late") is False
+    assert sensor.extra_state_attributes.get("months_until_expiration") == 2
 
 
 def test_sensor_restores_last_state_when_plate_state_missing():

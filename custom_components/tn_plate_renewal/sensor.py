@@ -10,7 +10,11 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import CONF_PLATES, DOMAIN, FETCH_ERROR_SENTINEL
-from .status_policy import evaluate_cycle_state, is_current_from_last_accepted
+from .status_policy import (
+    evaluate_cycle_state,
+    is_current_from_last_accepted,
+    should_mark_fetch_error,
+)
 from .utils import normalize_plate
 
 
@@ -262,7 +266,15 @@ class TNPlateSensor(CoordinatorEntity, RestoreEntity):
 
         parsed_status = (parsed.get("status") or "").lower()
         if had_fetch_error:
-            self._state = "Error"
+            prior_state = str(self._state or "Pending")
+            if should_mark_fetch_error(
+                expires_month=expires_month,
+                last_accepted_date=last_accepted_date,
+                today=date.today(),
+            ):
+                self._state = "Error"
+            else:
+                self._state = "Current" if prior_state == "Current" else prior_state
         elif parsed_status == "accepted" or accepted_for_cycle:
             self._state = "Current"
         elif is_expiring:
