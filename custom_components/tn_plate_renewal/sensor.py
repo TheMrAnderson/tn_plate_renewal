@@ -244,9 +244,13 @@ class TNPlateSensor(CoordinatorEntity, RestoreEntity):
         self._attr_name = friendly
 
         last_accepted = parsed.get("last_accepted")
+        parsed_last_accepted_date = None
         last_accepted_iso = None
         if last_accepted and last_accepted.get("date_parsed"):
-            last_accepted_iso = last_accepted["date_parsed"].isoformat()
+            parsed_last_accepted_date = last_accepted["date_parsed"]
+            last_accepted_iso = parsed_last_accepted_date.isoformat()
+
+        effective_last_accepted_date = parsed_last_accepted_date or last_accepted_date
 
         self._attrs = parsed
         self._attrs.update(
@@ -278,7 +282,7 @@ class TNPlateSensor(CoordinatorEntity, RestoreEntity):
             self._state = compute_plate_status(
                 parsed_status=parsed_status,
                 expires_month=expires_month,
-                last_accepted_date=last_accepted_date,
+                last_accepted_date=effective_last_accepted_date,
                 today=date.today(),
             )
         self.async_write_ha_state()

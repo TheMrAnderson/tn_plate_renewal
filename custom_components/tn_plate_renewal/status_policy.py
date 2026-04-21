@@ -96,7 +96,7 @@ def compute_plate_status(
         today=today,
     )
 
-    if parsed_status == "accepted" and last_accepted_date is None:
+    if parsed_status == "accepted" and not cycle.is_expiring and not cycle.is_late:
         return "Current"
     if cycle.accepted_for_cycle:
         return "Current"
