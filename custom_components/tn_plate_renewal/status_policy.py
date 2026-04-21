@@ -90,15 +90,14 @@ def compute_plate_status(
     today: date,
 ) -> str:
     """Compute user-facing plate status."""
-    if parsed_status == "accepted":
-        return "Current"
-
     cycle = evaluate_cycle_state(
         expires_month=expires_month,
         last_accepted_date=last_accepted_date,
         today=today,
     )
 
+    if parsed_status == "accepted" and last_accepted_date is None:
+        return "Current"
     if cycle.accepted_for_cycle:
         return "Current"
     if cycle.is_late:

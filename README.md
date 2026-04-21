@@ -45,7 +45,7 @@ This repo is set up for HACS custom repository usage (`hacs.json` included).
 
 ## Release Notes
 
-- Current release: **1.0.0**
+- Current release: **1.0.2**
 - See [`CHANGELOG.md`](CHANGELOG.md) for details.
 
 ## Configuration
@@ -202,7 +202,7 @@ For inclusion in the default HACS store, publish through the
 1. Ensure this repo has:
    - valid `manifest.json` with semantic version
    - `hacs.json` (present)
-   - tagged release (`v1.0.0`)
+   - tagged release (`v1.0.2`)
 2. Open a PR to add this repository to the integration list in `hacs/default`.
 3. After merge, users can install without adding a custom repository.
 

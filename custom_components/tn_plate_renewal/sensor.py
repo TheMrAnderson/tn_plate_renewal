@@ -11,6 +11,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import CONF_PLATES, DOMAIN, FETCH_ERROR_SENTINEL
 from .status_policy import (
+    compute_plate_status,
     evaluate_cycle_state,
     is_current_from_last_accepted,
     should_mark_fetch_error,
@@ -275,12 +276,11 @@ class TNPlateSensor(CoordinatorEntity, RestoreEntity):
                 self._state = "Error"
             else:
                 self._state = "Current" if prior_state == "Current" else prior_state
-        elif parsed_status == "accepted" or accepted_for_cycle:
-            self._state = "Current"
-        elif is_expiring:
-            self._state = "Expiring"
-        elif is_late:
-            self._state = "Late"
         else:
-            self._state = "Pending"
+            self._state = compute_plate_status(
+                parsed_status=parsed_status,
+                expires_month=expires_month,
+                last_accepted_date=last_accepted_date,
+                today=date.today(),
+            )
         self.async_write_ha_state()

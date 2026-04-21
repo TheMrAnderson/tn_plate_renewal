@@ -40,6 +40,15 @@ def test_contract_accepted_history_keeps_current_for_future_expiration():
     ) == "Current"
 
 
+def test_contract_stale_accepted_history_does_not_hide_expiring_cycle():
+    assert compute_plate_status(
+        parsed_status="accepted",
+        expires_month=5,
+        last_accepted_date=date(2024, 5, 28),
+        today=date(2026, 4, 21),
+    ) == "Expiring"
+
+
 def test_contract_no_expiry_month_uses_monthly_day_checks():
     assert should_fetch_plate(
         expires_month=None,

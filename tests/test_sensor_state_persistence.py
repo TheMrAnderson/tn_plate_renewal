@@ -125,6 +125,40 @@ def test_sensor_error_sets_error_when_within_two_months(monkeypatch):
     assert sensor.extra_state_attributes.get("months_until_expiration") == 2
 
 
+def test_sensor_stale_accepted_history_stays_expiring(monkeypatch):
+    class DummyCoordinator:
+        pass
+
+    from datetime import date as real_date
+
+    class _FakeDate(real_date):
+        @classmethod
+        def today(cls):
+            return cls(2026, 4, 21)
+
+    monkeypatch.setattr("custom_components.tn_plate_renewal.sensor.date", _FakeDate)
+
+    coord = DummyCoordinator()
+    coord.data = {"BPK3700": "<tr><td>2024-05-28</td><td>Wilson</td><td>Accepted</td></tr>"}
+    sensor = TNPlateSensor(
+        coord,
+        "BPK3700",
+        {"plate": "BPK3700", "name": "Jack's Honda", "expires_month": 5},
+        {
+            "BPK3700": {
+                "last_status": "Expiring",
+                "last_accepted": "2024-05-28",
+                "last_checked": "2026-04-21",
+            }
+        },
+    )
+    sensor._handle_coordinator_update()
+
+    assert sensor.state == "Expiring"
+    assert sensor.extra_state_attributes.get("last_accepted") == "2024-05-28"
+    assert sensor.extra_state_attributes.get("is_late") is False
+
+
 def test_sensor_restores_last_state_when_plate_state_missing():
     class DummyCoordinator:
         pass
