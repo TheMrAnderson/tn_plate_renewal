@@ -227,8 +227,6 @@ class TNPlateSensor(CoordinatorEntity, RestoreEntity):
         )
         months_until = cycle.months_until
         is_late = cycle.is_late
-        is_expiring = cycle.is_expiring
-        accepted_for_cycle = cycle.accepted_for_cycle
 
         recent_renewal = False
         parsed_date = parsed.get("date_parsed")
